@@ -600,6 +600,23 @@ export default {
   },
 
   // Auth screens
+  reportProblem: {
+    button: '回報問題',
+    title: '回報匯入問題',
+    disclosure: '送出後，你填寫的描述、勾選的名字、App 版本，以及你選擇附上的照片（可能包含班表上其他同事的名字和班別），會傳送給 IShift 開發者，用來排查辨識問題。',
+    descriptionLabel: '哪裡有問題？（必填）',
+    descriptionPlaceholder: '例如：第 3 列的名字辨識錯了，12 號應該是夜班…',
+    namesLabel: '哪些名字有問題？（可複選）',
+    attachRoster: '附上這次掃描的班表照片',
+    addPhoto: '再加一張照片（選填）',
+    removePhoto: '移除照片',
+    photoFailed: '無法選取照片，請稍後再試。',
+    send: '傳送給開發者',
+    sentTitle: '已送出',
+    sentBody: '謝謝你的回報！案件編號：{{receipt}}',
+    failed: '未能確認送達，已保留輸入內容。請檢查連線，稍後再試。',
+    signIn: '請先登入，才能回報問題。',
+  },
   auth: {
     welcomeBack: '歡迎回來',
     signInSubtitle: '登入您的帳號',

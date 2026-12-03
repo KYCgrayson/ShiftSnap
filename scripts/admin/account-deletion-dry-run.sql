@@ -101,13 +101,17 @@ WHERE r.operator_note IS NOT NULL
 UNION ALL
 SELECT 'storage_objects', jsonb_build_object(
   'shift_images', count(*) FILTER (WHERE o.bucket_id = 'shift-images'),
-  'note_images', count(*) FILTER (WHERE o.bucket_id = 'note-images')
+  'note_images', count(*) FILTER (WHERE o.bucket_id = 'note-images'),
+  'support_attachments', count(*) FILTER (WHERE o.bucket_id = 'support-attachments')
 )
 FROM storage.objects o JOIN target t ON
   (o.bucket_id = 'shift-images' AND (
     o.owner_id = t.user_id::text OR o.name LIKE t.user_id::text || '/%'
   )) OR
-  (o.bucket_id = 'note-images' AND o.name LIKE t.user_id::text || '/%');
+  (o.bucket_id = 'note-images' AND o.name LIKE t.user_id::text || '/%') OR
+  (o.bucket_id = 'support-attachments' AND (
+    o.owner_id = t.user_id::text OR o.name LIKE t.user_id::text || '/%'
+  ));
 
 -- Inspect the names, remaining admins, and other members of creator-owned
 -- groups before deciding whether to transfer or close each group.

@@ -32,14 +32,17 @@ function dashboardProjectUrl(supabaseUrl: string): string | undefined {
   if (match?.[0] === supabaseUrl) return `https://supabase.com/dashboard/project/${match[1]}`;
 }
 
-function message(job: Envelope, dashboard: string | undefined): { subject: string; text: string } {
+function message(job: Envelope, dashboard: string | undefined, attached = 0): { subject: string; text: string } {
   const operator = job.audience === 'operator';
   const reference = `申請編號：${job.request_id}`;
   const editor = dashboard ? `Table Editor\n${dashboard}/editor` : 'IShift 專案的 Table Editor';
   if (job.kind === 'support' && job.payload.category === 'import_problem') {
     const names = Array.isArray(job.payload.problem_names)
       ? job.payload.problem_names.filter((n): n is string => typeof n === 'string') : [];
-    const count = Array.isArray(job.payload.attachments) ? job.payload.attachments.length : 0;
+    const stored = Array.isArray(job.payload.attachments) ? job.payload.attachments.length : 0;
+    const skipped = stored - attached;
+    const photos = stored === 0 ? '未附照片'
+      : `${attached ? `${attached} 張（見附件）` : '無附件'}${skipped > 0 ? `；另有 ${skipped} 張無法附上（已被刪除或檔案過大），可在 Storage 的 support-attachments 查看` : ''}`;
     const modeLabels: Record<string, string> = {
       personal: '個人班表（無群組）', exact: '完全相同', ignore_trailing_numbers: '忽略名字後的數字',
       fuzzy_suggestions: '相似名字建議',
@@ -50,7 +53,7 @@ function message(job: Envelope, dashboard: string | undefined): { subject: strin
     return {
       subject: operator ? 'IShift：新的匯入問題回報' : 'IShift：已收到您的問題回報',
       text: operator
-        ? `${reference}\n使用者在「確認班表」畫面回報匯入問題。\n\n有問題的名字：${names.length ? names.join('、') : '未選擇'}\nApp 版本：${String(job.payload.app_version ?? '未提供')}\n群組名字比對模式：${mode}\n班表 ID：${String(job.payload.schedule_id ?? '未提供')}\n照片：${count ? `${count} 張（見附件）` : '未附照片'}\n\n開啟 ${editor}\n在 public.support_requests 用申請編號比對 id。可直接回覆此信聯絡已驗證的使用者。\n\n使用者描述（原文）：\n${String(job.payload.message ?? '')}`
+        ? `${reference}\n使用者在「確認班表」畫面回報匯入問題。\n\n有問題的名字：${names.length ? names.join('、') : '未選擇'}\nApp 版本：${String(job.payload.app_version ?? '未提供')}\n群組名字比對模式：${mode}\n班表 ID：${String(job.payload.schedule_id ?? '未提供')}\n照片：${photos}\n\n開啟 ${editor}\n在 public.support_requests 用申請編號比對 id。可直接回覆此信聯絡已驗證的使用者。\n\n使用者描述（原文）：\n${String(job.payload.message ?? '')}`
         : `${reference}\n\n我們已收到您在匯入班表時回報的問題，開發者會查看您提供的照片和描述。您可以回覆此信補充資訊。\n\nIShift 客服\nappai@appai.info`,
     };
   }
@@ -127,11 +130,11 @@ async function send(job: Envelope, key: string, from: string, dashboard: string 
   if (!safeEmail(job.to_email) || !safeEmail(job.reply_to)) {
     return { delivered: false, code: 'invalid_envelope' };
   }
-  let content: ReturnType<typeof message>;
-  try { content = message(job, dashboard); }
-  catch { return { delivered: false, code: 'invalid_envelope' }; }
   const attachments = await loadAttachments(job, url, serviceKey);
   if (!Array.isArray(attachments)) return attachments;
+  let content: ReturnType<typeof message>;
+  try { content = message(job, dashboard, attachments.length); }
+  catch { return { delivered: false, code: 'invalid_envelope' }; }
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST', signal: AbortSignal.timeout(10_000),

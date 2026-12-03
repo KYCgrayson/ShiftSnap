@@ -66,6 +66,13 @@ export function appVersionLabel(): string {
   return `${version} (${Platform.OS})`.replace(/[^0-9A-Za-z.+() _-]/g, '').slice(0, 40);
 }
 
+// Mirrors the RPC limits (≤50 names, each ≤100 chars) so one long name
+// cannot fail the whole report.
+export function cleanProblemNames(names: string[]): string[] {
+  const cleaned = names.map((n) => Array.from(n.trim()).slice(0, 100).join('')).filter(Boolean);
+  return [...new Set(cleaned)].slice(0, 50);
+}
+
 export interface ImportProblemReport {
   userId: string;
   description: string;
@@ -90,10 +97,18 @@ export async function submitImportProblemReport(report: ImportProblemReport): Pr
   const { data, error } = await supabase.rpc('submit_import_problem_report', {
     p_message: report.description.trim(),
     p_schedule_id: report.scheduleId || null,
-    p_problem_names: report.problemNames,
+    p_problem_names: cleanProblemNames(report.problemNames),
     p_app_version: appVersionLabel(),
     p_attachment_paths: uploaded,
   });
-  if (error || typeof data !== 'string') throw new Error('unconfirmed');
+  if (error || typeof data !== 'string') {
+    // The server answered with a rejection (e.g. rate limit), so no report
+    // references these photos. A network failure without a server error code
+    // may hide a saved report, so those photos are kept.
+    if (error?.code && uploaded.length) {
+      await supabase.storage.from(BUCKET).remove(uploaded).then(() => undefined, () => undefined);
+    }
+    throw new Error('unconfirmed');
+  }
   return data;
 }

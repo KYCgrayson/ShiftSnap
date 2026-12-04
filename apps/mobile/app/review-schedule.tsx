@@ -34,6 +34,7 @@ import { confirmRosterPhotoTransmission } from '../src/services/rosterPhotoConse
 import { readRosterImageBase64 } from '../src/services/rosterImageData';
 import { Card, Button, Input, TimePickerInput } from '../src/components/ui';
 import { useAuthStore } from '../src/stores/authStore';
+import { ImportProblemReportModal } from '../src/components/ImportProblemReportModal';
 import { useShiftCodeStore } from '../src/stores/shiftCodeStore';
 import { useShiftStore } from '../src/stores/shiftStore';
 import { useScheduleStore } from '../src/stores/scheduleStore';
@@ -104,6 +105,7 @@ export default function ReviewScheduleScreen() {
 
   // Wizard state
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [showReportProblem, setShowReportProblem] = useState(false);
 
   // Data state
   const [ocrData, setOcrData] = useState<OCRResult | null>(null);
@@ -1659,6 +1661,24 @@ export default function ReviewScheduleScreen() {
         <Text style={[styles.headerSubtitle, { color: theme.colors.textSecondary }]}>
           {monthName}
         </Text>
+        <TouchableOpacity
+          onPress={() => {
+            // Same rule as the settings support form: guests sign in first.
+            if (isGuest || !user) {
+              Alert.alert(t('reportProblem.title'), t('reportProblem.signIn'));
+              return;
+            }
+            setShowReportProblem(true);
+          }}
+          style={styles.reportButton}
+          accessibilityRole="button"
+          accessibilityLabel={t('reportProblem.button')}
+        >
+          <Ionicons name="flag-outline" size={16} color={theme.colors.primary} />
+          <Text style={[styles.reportButtonText, { color: theme.colors.primary }]}>
+            {t('reportProblem.button')}
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* Step indicator */}
@@ -1694,6 +1714,17 @@ export default function ReviewScheduleScreen() {
           </View>
         ))}
       </View>
+
+      {!!user && !isGuest && (
+        <ImportProblemReportModal
+          visible={showReportProblem}
+          onClose={() => setShowReportProblem(false)}
+          userId={user.id}
+          scheduleId={params.scheduleId}
+          rosterImageUri={params.imageUrl}
+          rowNames={(ocrData?.rows ?? []).map((row) => row.name ?? '').filter(Boolean)}
+        />
+      )}
 
       {/* Step content */}
       {step === 1 && renderStep1()}
@@ -2081,6 +2112,18 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     fontSize: 13,
+  },
+  reportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    minHeight: 40,
+  },
+  reportButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   // Step indicator
   stepIndicator: {

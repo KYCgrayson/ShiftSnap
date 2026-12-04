@@ -600,6 +600,23 @@ export default {
   },
 
   // Auth screens
+  reportProblem: {
+    button: 'Report',
+    title: 'Report an import problem',
+    disclosure: 'When you send this, your description, the names you tapped, the app version and any photos you choose to attach (which may show coworkers’ names and shifts) are sent to the IShift developer to investigate recognition problems.',
+    descriptionLabel: 'What went wrong? (required)',
+    descriptionPlaceholder: 'e.g. The name in row 3 was misread; the 12th should be a night shift…',
+    namesLabel: 'Which names have problems? (optional)',
+    attachRoster: 'Attach this scan’s roster photo',
+    addPhoto: 'Add another photo (optional)',
+    removePhoto: 'Remove photo',
+    photoFailed: 'Could not pick a photo. Please try again later.',
+    send: 'Send to developer',
+    sentTitle: 'Sent',
+    sentBody: 'Thanks for the report! Reference: {{receipt}}',
+    failed: 'Delivery could not be confirmed. Your text has been kept. Check your connection and try again later.',
+    signIn: 'Sign in to report a problem.',
+  },
   auth: {
     // Login
     welcomeBack: 'Welcome back',

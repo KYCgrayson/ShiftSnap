@@ -18,6 +18,7 @@
     "supabase:generate-types": "supabase gen types typescript --local > packages/shared/src/types/database.ts",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
+    "feature-map:check": "node scripts/check-feature-map.mjs",
     "clean": "pnpm -r clean && rm -rf node_modules",
     "android": "expo run:android",
     "ios": "expo run:ios"

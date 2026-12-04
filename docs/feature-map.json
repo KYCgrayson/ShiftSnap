@@ -1,0 +1,256 @@
+{
+  "features": [
+    {
+      "id": "auth-offline",
+      "title": "Sign-in, guest mode and offline read-only",
+      "paths": [
+        "apps/mobile/app/index.tsx",
+        "apps/mobile/app/(auth)/_layout.tsx",
+        "apps/mobile/app/(auth)/welcome.tsx",
+        "apps/mobile/app/(auth)/login.tsx",
+        "apps/mobile/app/(auth)/register.tsx",
+        "apps/mobile/src/stores/authStore.ts",
+        "apps/mobile/src/services/supabase.ts",
+        "apps/mobile/src/services/offlineReadCache.ts",
+        "apps/mobile/src/components/GuestUpgradeBanner.tsx",
+        "apps/mobile/src/data/guestDemoData.ts",
+        "apps/mobile/tests/offline-*",
+        "apps/mobile/tests/artifacts/offline-*",
+        "apps/mobile/tests/offline-read.integration.mjs"
+      ]
+    },
+    {
+      "id": "scan-ocr",
+      "title": "Photo scan and schedule recognition (OCR)",
+      "paths": [
+        "apps/mobile/app/(tabs)/scan.tsx",
+        "apps/mobile/src/services/rosterImageData.ts",
+        "apps/mobile/src/services/rosterPhotoConsent.ts",
+        "apps/mobile/src/services/shiftImages.ts",
+        "apps/mobile/src/stores/scheduleStore.ts",
+        "apps/mobile/tests/shiftImages.test.mjs",
+        "apps/mobile/assets/ishift-demo-roster-september-2026.png",
+        "supabase/functions/ocr-process/**",
+        "supabase/migrations/20260201000001_storage_policies.sql",
+        "supabase/migrations/20260227000001_app_config.sql",
+        "supabase/migrations/20260301000002_fix_storage_policies.sql",
+        "supabase/migrations/20260303000003_create_storage_bucket.sql",
+        "supabase/migrations/20260303000004_fix_gemini_model.sql",
+        "supabase/migrations/20260303000005_use_gemini3_flash.sql",
+        "supabase/migrations/20260721000001_secure_shift_images.sql",
+        "supabase/migrations/20260730000003_schedule_image_integrity.sql",
+        "supabase/migrations/20261109000001_ocr_gemini_36_flash.sql"
+      ]
+    },
+    {
+      "id": "review-and-codes",
+      "title": "Review, confirm and save recognized schedules; shift codes",
+      "paths": [
+        "apps/mobile/app/review-schedule.tsx",
+        "apps/mobile/app/(tabs)/shifts.tsx",
+        "apps/mobile/src/stores/shiftStore.ts",
+        "apps/mobile/src/stores/shiftCodeStore.ts",
+        "supabase/migrations/20260228000001_reference_scan_and_matching.sql",
+        "supabase/migrations/20261010000001_atomic_schedule_shift_replacement.sql"
+      ]
+    },
+    {
+      "id": "roster-claims",
+      "title": "Roster identities, name claims and merges",
+      "paths": [
+        "apps/mobile/src/stores/personStore.ts",
+        "packages/shared/src/utils/rosterIdentity.ts",
+        "packages/shared/tests/rosterIdentity.test.ts",
+        "supabase/migrations/20260427000001_claim_person_in_group.sql",
+        "supabase/migrations/20260718000001_multi_user_schedule_claims.sql",
+        "supabase/migrations/20260719000002_secure_schedule_claims.sql",
+        "supabase/migrations/20260730000002_group_roster_identities.sql",
+        "supabase/migrations/20260730000004_align_roster_representative.sql",
+        "supabase/migrations/20261124000001_group_member_claims.sql",
+        "supabase/tests/group_member_claims.sql"
+      ]
+    },
+    {
+      "id": "schedule-viewing",
+      "title": "Home, calendar, daily notes and realtime updates",
+      "paths": [
+        "apps/mobile/app/(tabs)/_layout.tsx",
+        "apps/mobile/app/(tabs)/home.tsx",
+        "apps/mobile/app/(tabs)/calendar.tsx",
+        "apps/mobile/src/stores/shiftStore.ts",
+        "apps/mobile/src/stores/dailyNoteStore.ts",
+        "apps/mobile/src/services/personalShifts.ts",
+        "apps/mobile/src/services/noteImages.ts",
+        "apps/mobile/src/hooks/useRealtimeShifts.ts",
+        "apps/mobile/src/components/CalendarDayWithBars.tsx",
+        "supabase/migrations/20260304000001_daily_notes.sql",
+        "supabase/migrations/20260426000005_enable_shifts_realtime.sql",
+        "supabase/migrations/20260426000006_note_images.sql"
+      ]
+    },
+    {
+      "id": "groups-invites",
+      "title": "Groups, invite codes and membership",
+      "paths": [
+        "apps/mobile/src/stores/groupStore.ts",
+        "apps/mobile/src/hooks/useInviteLinkHandler.ts",
+        "apps/mobile/app/invite/[code].tsx",
+        "supabase/migrations/20260301000001_group_foundation.sql",
+        "supabase/migrations/20260303000001_fix_group_members_rls.sql",
+        "supabase/migrations/20260303000002_fix_group_members_rls_v2.sql",
+        "supabase/migrations/20260426000003_join_group_rpc.sql",
+        "supabase/migrations/20260426000004_group_member_rpcs.sql",
+        "supabase/migrations/20261125000001_secure_group_membership_writes.sql",
+        "supabase/tests/group_membership_security.sql"
+      ]
+    },
+    {
+      "id": "calendar-export",
+      "title": "Export shifts to the phone calendar",
+      "paths": [
+        "apps/mobile/src/services/calendarSync.ts",
+        "apps/mobile/src/stores/calendarStore.ts",
+        "apps/mobile/src/components/settings/CalendarExportSettings.tsx",
+        "apps/mobile/tests/calendar-reconcile*",
+        "apps/mobile/tests/artifacts/calendar-reconcile-latest.json"
+      ],
+      "docs": [
+        "docs/calendar-export-plan.md",
+        "docs/calendar-code-first-plan.md",
+        "docs/reliability-plan-2026-10-10.md"
+      ]
+    },
+    {
+      "id": "calendar-share-image",
+      "title": "Shareable monthly calendar image",
+      "paths": [
+        "apps/mobile/src/components/CalendarShareModal.tsx",
+        "apps/mobile/src/services/calendarShareQuotes.ts"
+      ],
+      "docs": [
+        "design-qa.md",
+        "docs/calendar-share-plan.md",
+        "docs/calendar-share-display-revision-plan.md",
+        "docs/calendar-share-label-plan.md"
+      ]
+    },
+    {
+      "id": "reminders-notifications",
+      "title": "Shift reminders and in-app notification banners",
+      "paths": [
+        "apps/mobile/src/services/notifications.ts",
+        "apps/mobile/src/hooks/useMissedShiftNotifications.ts",
+        "apps/mobile/src/hooks/useRealtimeNotifications.ts",
+        "apps/mobile/src/components/NotificationBanner.tsx",
+        "apps/mobile/src/stores/notificationStore.ts"
+      ]
+    },
+    {
+      "id": "settings-preferences",
+      "title": "Settings screen, theme, language and legal pages",
+      "paths": [
+        "apps/mobile/app/(tabs)/settings.tsx",
+        "apps/mobile/src/stores/themeStore.ts",
+        "apps/mobile/src/stores/localeStore.ts",
+        "apps/mobile/src/i18n/**",
+        "apps/mobile/app/(auth)/terms.tsx",
+        "apps/mobile/app/(auth)/privacy.tsx",
+        "apps/mobile/src/content/privacy.json"
+      ]
+    },
+    {
+      "id": "support-deletion",
+      "title": "Support requests, account deletion requests and request mail",
+      "paths": [
+        "supabase/functions/request-notifications/**",
+        "supabase/migrations/20261105000001_support_requests.sql",
+        "supabase/migrations/20261105000002_account_deletion_requests.sql",
+        "supabase/migrations/20261107000001_request_notifications.sql",
+        "scripts/admin/**",
+        "scripts/release/render-support-pages.py",
+        "scripts/qa/support-production-smoke.py"
+      ],
+      "docs": [
+        "docs/account-deletion-operations.md",
+        "docs/support-and-deletion-guide.zh-TW.md",
+        "docs/plans/2026-11-07-support-deletion-delivery.md"
+      ]
+    },
+    {
+      "id": "shared-package",
+      "title": "@shiftsnap/shared types, constants and utils",
+      "paths": [
+        "packages/shared/**"
+      ]
+    },
+    {
+      "id": "database-core",
+      "title": "Core schema, RLS, local Supabase config",
+      "paths": [
+        "supabase/migrations/20260129000001_initial_schema.sql",
+        "supabase/migrations/20260426000001_seed_demo_account.sql",
+        "supabase/migrations/20260426000002_confirm_demo_email.sql",
+        "supabase/migrations/20260719000001_remove_legacy_demo_account.sql",
+        "supabase/config.toml",
+        "supabase/.env.example",
+        "scripts/qa/database-bootstrap.sql",
+        "scripts/qa/database-integration.py"
+      ]
+    },
+    {
+      "id": "app-shell-build",
+      "title": "App shell, UI kit, theme, build config",
+      "paths": [
+        "apps/mobile/app/_layout.tsx",
+        "apps/mobile/src/components/ui/**",
+        "apps/mobile/src/theme/index.ts",
+        "apps/mobile/src/stores/index.ts",
+        "apps/mobile/plugins/**",
+        "apps/mobile/app.json",
+        "apps/mobile/eas.json",
+        "apps/mobile/package.json",
+        "apps/mobile/tsconfig.json",
+        "apps/mobile/babel.config.js",
+        "apps/mobile/metro.config.js",
+        "apps/mobile/.env.example",
+        "apps/mobile/.gitignore",
+        "App.js",
+        "app.json",
+        "eas.json",
+        "package.json",
+        "tsconfig.json",
+        "scripts/check-feature-map.mjs",
+        "docs/feature-map.json",
+        "docs/FEATURE_MAP.md"
+      ],
+      "docs": [
+        "README.md",
+        "AGENTS.md",
+        "CLAUDE.md"
+      ]
+    },
+    {
+      "id": "release-qa-tooling",
+      "title": "Store release material and QA fixtures",
+      "paths": [
+        "scripts/qa/**",
+        "apps/mobile/store.config.json",
+        "apps/mobile/tests/native-reliability.entry.js"
+      ],
+      "docs": [
+        "docs/android-compatibility-qa.md",
+        "docs/app-store-first-review/**"
+      ]
+    }
+  ],
+  "ignore": [
+    "artifacts/**",
+    ".gitignore",
+    ".npmrc",
+    ".nvmrc",
+    "LICENSE",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "apps/mobile/assets/**"
+  ]
+}
